@@ -1,0 +1,47 @@
+
+services:
+  app:
+    build: .
+    container_name: assignment
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mongo
+      - redis
+    env_file:
+    - .env
+    environment:
+      MONGO_URL: mongodb://mongo:27017/database
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    networks:
+      - app-network
+    working_dir: /app
+    command : node dist/index.js
+    
+  mongo:
+    image: mongo:5
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - app-network
+
+  redis:
+    image: redis:5
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - app-network
+
+
+volumes:
+  mongo_data:
+  redis_data:
+
+networks: 
+     app-network:
+        driver: bridge
