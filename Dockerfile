@@ -1,14 +1,13 @@
+FROM public.ecr.aws/docker/library/node:16.13.2-stretch-slim
 
-FROM node:20-alpine AS builder
-WORKDIR /app
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:0.9.1 /lambda-adapter /opt/extensions/lambda-adapter
+WORKDIR /var/task
+
 COPY package*.json ./
 RUN npm install
-COPY . .
-RUN npm run build
 
-FROM node:20-alpine AS runner
-WORKDIR /app
-COPY --from=builder /app/node_modules /app/node_modules
-COPY --from=builder /app/dist /app/dist
-EXPOSE 3000
-CMD ["node","dist/index.js"]
+COPY tsconfig.json ./
+COPY src/ ./src
+RUN npx tsc  # compile TypeScript to dist/
+
+CMD ["node", "dist/index.js"]

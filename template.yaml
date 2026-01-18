@@ -1,0 +1,47 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: SAM Template for TypeScript Lambda + Adapter
+
+Globals:
+  Function:
+    Timeout: 30
+
+Resources:
+  WebFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      MemorySize: 700
+
+     
+      VpcConfig:
+        SubnetIds:
+          - !ImportValue PrivateSubnet1Id
+          - !ImportValue PrivateSubnet2Id
+        SecurityGroupIds:
+          - !ImportValue TaskSecurityGroupId
+
+      Environment:
+        Variables:
+          NODE_ENV: production
+          MONGO_URL: mongodb://mongo.internal.local:27017/database
+          REDIS_HOST: redis.internal.local
+          REDIS_PORT: "6379"
+
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            Path: /{proxy+}
+            Method: ANY
+
+    Metadata:
+      DockerTag: v1
+      DockerContext: ./
+      Dockerfile: Dockerfile
+
+Outputs:
+  WebApi:
+    Description: "API Gateway endpoint URL"
+    Value: !Sub "https://${ServerlessHttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/"

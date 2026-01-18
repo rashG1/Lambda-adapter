@@ -1,8 +1,12 @@
 import {createClient} from "redis";
-export const redisClient =createClient(
-    {
-        url: process.env.REDIS_URL  || "redis://redis:6379"
-    }
-);
-redisClient.connect().then(()=>console.log("Connected redis"));
+const redisHost = process.env.REDIS_HOST || "redis.internal.local"; 
+const redisPort = process.env.REDIS_PORT || 6379;    
+
+export const redisClient = createClient({
+    url: `redis://${redisHost}:${redisPort}`
+});
+
+redisClient.connect()
+    .then(() => console.log("Connected to Redis"))
+    .catch((err) => console.error("Redis connection error:", err));
 
